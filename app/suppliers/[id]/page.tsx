@@ -3,7 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { MapPin } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Breadcrumbs } from "@/components/seo/breadcrumbs"
+import { PublicHero } from "@/components/seo/public-hero"
 import { JsonLd } from "@/components/seo/json-ld"
 import { PublicPage, SignInCallout } from "@/components/seo/public-page"
 import { InventoryList } from "@/components/seo/inventory-list"
@@ -80,30 +80,29 @@ export default async function SupplierPage({ params }: Props) {
   }
 
   return (
-    <PublicPage>
-      <JsonLd data={businessJsonLd} />
-      <Breadcrumbs
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Suppliers", path: "/suppliers" },
-          { name: supplier.business_name, path: `/suppliers/${supplier.id}` },
-        ]}
-      />
-
-      <header className="flex items-start gap-4">
-        {supplier.logo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={supplier.logo_url}
-            alt={`${supplier.business_name} logo`}
-            width={64}
-            height={64}
-            className="size-16 shrink-0 rounded-full border border-hay-border bg-card object-cover"
-          />
-        ) : null}
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="text-2xl font-semibold text-hay-dark text-balance md:text-3xl">{supplier.business_name}</h1>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-hay-medium">
+    <PublicPage
+      hero={
+        <PublicHero
+          active="suppliers"
+          title={supplier.business_name}
+          description={supplier.description ?? undefined}
+          breadcrumbs={[
+            { name: "Home", path: "/" },
+            { name: "Suppliers", path: "/suppliers" },
+            { name: supplier.business_name, path: `/suppliers/${supplier.id}` },
+          ]}
+        >
+          <div className="flex flex-wrap items-center gap-3 text-sm text-hay-bg/85">
+            {supplier.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={supplier.logo_url}
+                alt={`${supplier.business_name} logo`}
+                width={40}
+                height={40}
+                className="size-10 rounded-full border border-hay-bg/40 bg-hay-bg object-cover"
+              />
+            ) : null}
             <SupplierTypeBadge type={supplier.supplier_type} />
             {places.length > 0 ? (
               <span className="flex items-center gap-1">
@@ -112,11 +111,10 @@ export default async function SupplierPage({ params }: Props) {
               </span>
             ) : null}
           </div>
-          {supplier.description ? (
-            <p className="leading-relaxed text-hay-medium text-pretty">{supplier.description}</p>
-          ) : null}
-        </div>
-      </header>
+        </PublicHero>
+      }
+    >
+      <JsonLd data={businessJsonLd} />
 
       {supplier.locations.map((location) => {
         const headingId = `location-${location.id}`

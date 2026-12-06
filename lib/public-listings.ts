@@ -144,6 +144,12 @@ export function getPriceOptions(item: PublicInventoryItem): PricingOption[] {
   return []
 }
 
+export function lowestPrice(items: PublicInventoryItem[]): PricingOption | null {
+  return items
+    .flatMap(getPriceOptions)
+    .reduce<PricingOption | null>((low, option) => (!low || option.price < low.price ? option : low), null)
+}
+
 export function formatPrice(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

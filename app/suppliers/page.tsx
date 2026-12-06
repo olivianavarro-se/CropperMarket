@@ -1,10 +1,10 @@
 import Link from "next/link"
-import { MapPin } from "lucide-react"
-import { Breadcrumbs } from "@/components/seo/breadcrumbs"
+import { ArrowRight, Plus } from "lucide-react"
+import { PublicHero } from "@/components/seo/public-hero"
 import { PublicPage } from "@/components/seo/public-page"
-import { SupplierTypeBadge } from "@/components/seo/supplier-type-badge"
+import { SupplierCard } from "@/components/seo/supplier-card"
 import { pageMetadata } from "@/lib/site"
-import { getPublicSuppliers, supplierHayTypes, supplierPlaces } from "@/lib/public-listings"
+import { getListingsByHayType, getPublicSuppliers, HAY_CATEGORIES } from "@/lib/public-listings"
 
 export const revalidate = 3600
 
@@ -17,63 +17,84 @@ export const metadata = pageMetadata({
 
 export default async function SuppliersPage() {
   const suppliers = (await getPublicSuppliers()).filter((s) => s.indexable)
+  const listings = await getListingsByHayType()
+  const liveTypes = HAY_CATEGORIES.filter((c) => listings.has(c.slug))
 
   return (
-    <PublicPage>
-      <Breadcrumbs
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Suppliers", path: "/suppliers" },
-        ]}
-      />
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-hay-dark text-balance md:text-3xl">
-          Hay suppliers, growers &amp; brokers
-        </h1>
-        <p className="leading-relaxed text-hay-medium text-pretty">
-          Find hay for sale from growers and brokers on HayResource. Each supplier lists the hay they have in stock,
-          their prices, and services like hay squeeze and transport.{" "}
-          <Link href="/hay" className="text-hay-dark underline underline-offset-4">
-            Browse by hay type
-          </Link>{" "}
-          or{" "}
-          <Link href="/" className="text-hay-dark underline underline-offset-4">
-            search the map
-          </Link>
-          .
-        </p>
-      </header>
+    <PublicPage
+      hero={
+        <PublicHero
+          active="suppliers"
+          title="Hay suppliers, growers & brokers"
+          description="Find hay for sale from local growers and brokers. Each supplier lists what they have in stock, their prices, and services like hay squeeze and delivery."
+          breadcrumbs={[
+            { name: "Home", path: "/" },
+            { name: "Suppliers", path: "/suppliers" },
+          ]}
+        />
+      }
+    >
+      <section aria-labelledby="supplier-list" className="flex flex-col gap-5">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="supplier-list" className="text-xl font-semibold text-hay-dark">
+            {suppliers.length} {suppliers.length === 1 ? "supplier" : "suppliers"} with hay in stock
+          </h2>
+        </div>
+        <ul className="grid gap-4 md:grid-cols-2">
+          {suppliers.map((supplier) => (
+            <li key={supplier.id}>
+              <SupplierCard supplier={supplier} />
+            </li>
+          ))}
+          <li>
+            <Link
+              href="/auth/sign-up"
+              className="group flex h-full min-h-48 flex-col items-start justify-center gap-3 rounded-2xl border-2 border-dashed border-hay-border p-5 transition-colors hover:border-hay-gold hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hay-gold"
+            >
+              <span className="flex size-10 items-center justify-center rounded-full bg-hay-glow text-hay-dark">
+                <Plus className="size-5" aria-hidden="true" />
+              </span>
+              <span className="text-lg font-semibold text-hay-dark">Selling hay?</span>
+              <span className="text-sm leading-relaxed text-hay-medium text-pretty">
+                List your farm or brokerage for free and reach buyers searching for hay near you.
+              </span>
+              <span className="flex items-center gap-1 text-sm font-medium text-hay-dark">
+                Create a free listing
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
+          </li>
+        </ul>
+      </section>
 
-      {suppliers.length === 0 ? (
-        <p className="text-hay-medium">No suppliers are listing hay right now. Check back soon.</p>
-      ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {suppliers.map((supplier) => {
-            const hay = supplierHayTypes(supplier)
-            return (
-              <li key={supplier.id}>
+      {liveTypes.length > 0 ? (
+        <section aria-labelledby="shop-by-type" className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="shop-by-type" className="text-xl font-semibold text-hay-dark">
+              Shop by hay type
+            </h2>
+            <Link
+              href="/hay"
+              className="flex items-center gap-1 text-sm font-medium text-hay-dark hover:text-hay-medium"
+            >
+              All hay types
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="flex flex-wrap gap-2">
+            {liveTypes.map((c) => (
+              <li key={c.slug}>
                 <Link
-                  href={`/suppliers/${supplier.id}`}
-                  className="flex h-full flex-col gap-2 rounded-xl border border-hay-border bg-card p-4 transition-colors hover:border-hay-gold"
+                  href={`/hay/${c.slug}`}
+                  className="inline-flex h-10 items-center rounded-full border border-hay-border bg-card px-4 text-sm font-medium text-hay-dark transition-colors hover:border-hay-gold hover:bg-hay-glow/40"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-semibold text-hay-dark">{supplier.business_name}</h2>
-                    <SupplierTypeBadge type={supplier.supplier_type} />
-                  </div>
-                  <p className="flex items-center gap-1 text-sm text-hay-medium">
-                    <MapPin className="size-4" aria-hidden="true" />
-                    {supplierPlaces(supplier).join(" · ")}
-                  </p>
-                  <p className="text-sm leading-relaxed text-hay-medium">
-                    {hay.slice(0, 5).join(", ")}
-                    {hay.length > 5 ? ` and ${hay.length - 5} more` : ""}
-                  </p>
+                  {c.name}
                 </Link>
               </li>
-            )
-          })}
-        </ul>
-      )}
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </PublicPage>
   )
 }
