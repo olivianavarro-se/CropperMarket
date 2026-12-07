@@ -39,7 +39,7 @@ export type PublicSupplier = {
   logo_url: string | null
   updated_at: string | null
   locations: PublicLocation[]
-  /** Test and trial farms stay reachable but are kept out of search engines and directories. */
+  /** Suppliers without a business name have no meaningful page title, so they stay out of search. */
   indexable: boolean
 }
 
@@ -58,7 +58,6 @@ const SUPPLIER_COLUMNS = `
   )
 `
 
-const NON_PUBLIC_NAME_PATTERN = /\b(test|trial|demo)\b/i
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -77,7 +76,7 @@ function toPublicSupplier(raw: any): PublicSupplier | null {
     logo_url: raw.logo_url || null,
     updated_at: raw.updated_at,
     locations,
-    indexable: name.length > 0 && !NON_PUBLIC_NAME_PATTERN.test(name),
+    indexable: name.length > 0,
   }
 }
 

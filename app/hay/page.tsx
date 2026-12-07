@@ -90,7 +90,7 @@ export default async function HayTypesPage() {
               Not listed yet
             </h2>
             <p className="text-sm text-hay-medium">
-              No supplier has these in stock right now. Growers can be the first to list them.
+              No suppliers have these in stock right now. Check back soon.
             </p>
           </div>
           <ul className="flex flex-wrap gap-2">
