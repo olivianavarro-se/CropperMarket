@@ -5,13 +5,14 @@ import { Analytics } from "@vercel/analytics/next"
 import { MobileBottomNav } from "@/components/mobile-bottom-nav"
 import { InactivityWarning } from "@/components/inactivity-warning"
 import { StructuredData } from "@/components/structured-data"
+import { SITE_URL } from "@/lib/site"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://hayresource.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "HayResource - Buy & Sell Hay | Hay Marketplace for Farmers & Ranchers",
     template: "%s | HayResource",
@@ -36,7 +37,6 @@ export const metadata: Metadata = {
   authors: [{ name: "HayResource" }],
   creator: "HayResource",
   publisher: "HayResource",
-  generator: "Next.js",
   applicationName: "HayResource",
   referrer: "origin-when-cross-origin",
   formatDetection: {
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://hayresource.com",
+    url: SITE_URL,
     siteName: "HayResource",
     title: "HayResource - Buy & Sell Hay | Hay Marketplace for Farmers & Ranchers",
     description:
@@ -92,9 +92,6 @@ export const metadata: Metadata = {
   verification: {
     // Add your Google Search Console verification code here after setup
     // google: "your-google-verification-code",
-  },
-  alternates: {
-    canonical: "https://hayresource.com",
   },
 }
 

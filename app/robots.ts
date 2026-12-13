@@ -1,12 +1,21 @@
 import type { MetadataRoute } from "next"
+import { absoluteUrl } from "@/lib/site"
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/auth/reset-password", "/auth/forgot-password", "/settings"],
+      // Login and sign-up stay crawlable so Google can read their noindex tag.
+      disallow: [
+        "/api/",
+        "/dashboard",
+        "/settings",
+        "/auth/confirm",
+        "/auth/reset-password",
+        "/auth/forgot-password",
+      ],
     },
-    sitemap: "https://hayresource.com/sitemap.xml",
+    sitemap: absoluteUrl("/sitemap.xml"),
   }
 }

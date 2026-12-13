@@ -1,6 +1,11 @@
 import { createClient } from "@/lib/supabase/server"
 import { Header } from "@/components/header"
 import { HomeMapView } from "@/components/home-map-view"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+}
 
 export default async function Home() {
   const supabase = await createClient()

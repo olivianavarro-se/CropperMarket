@@ -157,6 +157,9 @@ export function Header() {
               <Button asChild variant={isActive("/") ? "default" : "outline"} size="sm" className="shadow-sm">
                 <Link href="/">Home</Link>
               </Button>
+              <Button asChild variant={isActive("/suppliers") ? "default" : "outline"} size="sm" className="shadow-sm">
+                <Link href="/suppliers">Suppliers</Link>
+              </Button>
               <Button asChild variant={isActive("/dashboard") ? "default" : "outline"} size="sm" className="shadow-sm">
                 <Link href="/dashboard">Dashboard</Link>
               </Button>
@@ -168,6 +171,9 @@ export function Header() {
             <>
               <Button asChild variant={isActive("/") ? "default" : "outline"} size="sm" className="shadow-sm">
                 <Link href="/">Home</Link>
+              </Button>
+              <Button asChild variant={isActive("/suppliers") ? "default" : "ghost"} size="sm">
+                <Link href="/suppliers">Suppliers</Link>
               </Button>
               <Button asChild variant="ghost" size="sm">
                 <Link href="/auth/login">Login</Link>
