@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -160,10 +161,13 @@ export function LocationCard({ location, onClose, isAuthenticated = false, activ
             </div>
           )
         ) : (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted p-1.5 md:p-2 rounded">
-            <Lock className="h-4 w-4 shrink-0" />
-            <span className="italic">Sign in to view contact info</span>
-          </div>
+  <Link
+  href="/auth/login"
+  className="flex items-center gap-2 text-sm text-muted-foreground bg-muted p-1.5 md:p-2 rounded hover:text-foreground hover:bg-muted/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+  <Lock className="h-4 w-4 shrink-0" />
+  <span className="underline underline-offset-2">Sign in to view contact info</span>
+  </Link>
         )}
 
         {isAuthenticated ? (
@@ -174,10 +178,13 @@ export function LocationCard({ location, onClose, isAuthenticated = false, activ
             </div>
           )
         ) : (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted p-1.5 md:p-2 rounded">
-            <Lock className="h-4 w-4 shrink-0" />
-            <span className="italic">Sign in to view phone</span>
-          </div>
+  <Link
+  href="/auth/login"
+  className="flex items-center gap-2 text-sm text-muted-foreground bg-muted p-1.5 md:p-2 rounded hover:text-foreground hover:bg-muted/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+  <Lock className="h-4 w-4 shrink-0" />
+  <span className="underline underline-offset-2">Sign in to view phone</span>
+  </Link>
         )}
 
         {services.length > 0 && (
