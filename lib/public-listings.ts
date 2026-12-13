@@ -60,6 +60,13 @@ const SUPPLIER_COLUMNS = `
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+// Internal test accounts stay on the map but are kept off public, search-indexed pages.
+const TEST_SUPPLIER_PATTERN = /\b(test|trial)\b/i
+
+function isTestSupplier(name: string) {
+  return TEST_SUPPLIER_PATTERN.test(name)
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function toPublicSupplier(raw: any): PublicSupplier | null {
   const locations: PublicLocation[] = (raw.locations ?? [])
@@ -68,6 +75,7 @@ function toPublicSupplier(raw: any): PublicSupplier | null {
   if (locations.length === 0) return null
 
   const name = String(raw.business_name ?? "").trim()
+  if (isTestSupplier(name)) return null
   return {
     id: raw.id,
     business_name: name,
