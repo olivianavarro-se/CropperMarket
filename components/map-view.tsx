@@ -16,6 +16,27 @@ interface MapViewProps {
   selectedLocation?: LocationWithSupplier | null
   onLocationSelect?: (location: LocationWithSupplier | null) => void
   activeFilters?: any // Added activeFilters prop to pass to cards and for auto-zoom
+  highlight?: { key: string; query: string; center: { lat: number; lng: number } | null } | null
+}
+
+const NEARBY_RADIUS_METERS = 35 * 1609.34
+const HIGHLIGHT_COLOR = "#C8861E"
+
+type CityBoundary = { placeId: string; viewport: any } | null
+const cityBoundaryCache = new Map<string, Promise<CityBoundary>>()
+
+function lookupCityBoundary(query: string): Promise<CityBoundary> {
+  const cached = cityBoundaryCache.get(query)
+  if (cached) return cached
+  const request = new (window.google.maps as any).Geocoder()
+    .geocode({ address: query })
+    .then(({ results }: { results: any[] }) => {
+      const city = results.find((r) => r.types?.includes("locality")) ?? null
+      return city ? { placeId: city.place_id as string, viewport: city.geometry?.viewport } : null
+    })
+    .catch(() => null)
+  cityBoundaryCache.set(query, request)
+  return request
 }
 
 const DEFAULT_CENTER = { lat: 39.8283, lng: -98.5795 } // Geographic center of United States
@@ -210,6 +231,7 @@ export function MapView({
   selectedLocation,
   onLocationSelect,
   activeFilters,
+  highlight,
 }: MapViewProps) {
   const [map, setMap] = useState<any | null>(null)
   const [mapsLoaded, setMapsLoaded] = useState(false)
@@ -221,8 +243,78 @@ export function MapView({
   const hasUserInteracted = useRef(false)
   const prevUserLocation = useRef<{ lat: number; lng: number } | null>(null)
   const prevFiltersActive = useRef(false)
+  const highlightRef = useRef(highlight)
+  highlightRef.current = highlight
   const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
   const mapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || undefined
+
+  const highlightKey = highlight?.key ?? null
+  useEffect(() => {
+    const target = highlightRef.current
+    if (!map || !mapsLoaded || !target) return
+    const maps = window.google.maps as any
+    let cancelled = false
+    let circle: any = null
+    let featureLayer: any = null
+
+    const drawRadius = () => {
+      if (!target.center) return
+      circle = new maps.Circle({
+        map,
+        center: target.center,
+        radius: NEARBY_RADIUS_METERS,
+        strokeColor: HIGHLIGHT_COLOR,
+        strokeOpacity: 0.7,
+        strokeWeight: 2,
+        fillColor: HIGHLIGHT_COLOR,
+        fillOpacity: 0.1,
+        clickable: false,
+      })
+      map.fitBounds(circle.getBounds(), 40)
+    }
+
+    // City outlines need a vector Map ID with the Locality boundary layer turned on; otherwise show the 35-mile radius.
+    const outline = async () => {
+      try {
+        const isVector =
+          typeof map.getRenderingType === "function" && map.getRenderingType() === maps.RenderingType?.VECTOR
+        const layer =
+          mapId && isVector && typeof map.getFeatureLayer === "function"
+            ? map.getFeatureLayer(maps.FeatureType?.LOCALITY ?? "LOCALITY")
+            : null
+        if (layer?.isAvailable) {
+          const boundary = await lookupCityBoundary(target.query)
+          if (cancelled) return
+          if (boundary) {
+            featureLayer = layer
+            layer.style = (params: any) =>
+              params.feature.placeId === boundary.placeId
+                ? {
+                    strokeColor: HIGHLIGHT_COLOR,
+                    strokeOpacity: 1,
+                    strokeWeight: 2.5,
+                    fillColor: HIGHLIGHT_COLOR,
+                    fillOpacity: 0.15,
+                  }
+                : null
+            if (boundary.viewport) map.fitBounds(boundary.viewport, 40)
+            return
+          }
+        }
+      } catch {
+        // Fall through to the radius.
+      }
+      if (!cancelled) drawRadius()
+    }
+
+    hasUserInteracted.current = true
+    outline()
+    return () => {
+      cancelled = true
+      circle?.setMap(null)
+      if (featureLayer) featureLayer.style = null
+    }
+  }, [map, mapsLoaded, mapId, highlightKey])
 
   useEffect(() => {
     if (!map || !mapsLoaded || !userLocation || hasUserInteracted.current) return
@@ -580,7 +672,7 @@ export function MapView({
         map.panTo(DEFAULT_CENTER)
         map.setZoom(5)
       }
-    } else if (hasActiveFilters && locations.length > 0) {
+    } else if (hasActiveFilters && locations.length > 0 && !highlightRef.current) {
       const bounds = new window.google.maps.LatLngBounds()
       let hasValidBounds = false
 

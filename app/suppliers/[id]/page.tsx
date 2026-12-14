@@ -9,6 +9,7 @@ import { PublicPage, SignInCallout } from "@/components/seo/public-page"
 import { InventoryList } from "@/components/seo/inventory-list"
 import { SupplierTypeBadge } from "@/components/seo/supplier-type-badge"
 import { absoluteUrl, pageMetadata } from "@/lib/site"
+import { placePath, placeSlug } from "@/lib/places"
 import {
   getPublicSupplier,
   getPublicSuppliers,
@@ -129,6 +130,14 @@ export default async function SupplierPage({ params }: Props) {
                 <address className="not-italic text-sm text-hay-medium">
                   {[location.address, [place, location.zip_code].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
                 </address>
+              ) : null}
+              {location.city && placeSlug(location.city, location.state) ? (
+                <Link
+                  href={placePath(placeSlug(location.city, location.state))}
+                  className="w-fit text-sm font-medium text-hay-dark underline underline-offset-4 hover:text-hay-medium"
+                >
+                  {`See all hay for sale in ${place}`}
+                </Link>
               ) : null}
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {location.delivery_available ? <Badge variant="outline">Delivery available</Badge> : null}

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { absoluteUrl } from "@/lib/site"
 import { getListingsByHayType, getPublicSuppliers, supplierLastModified } from "@/lib/public-listings"
+import { getPlaceDirectory, placePath } from "@/lib/places"
 
 export const revalidate = 3600
 
@@ -9,9 +10,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/suppliers"), changeFrequency: "daily", priority: 0.8 },
     { url: absoluteUrl("/hay"), changeFrequency: "daily", priority: 0.8 },
+    { url: absoluteUrl("/hay-for-sale"), changeFrequency: "daily", priority: 0.8 },
   ]
 
   try {
+    const { summaries } = await getPlaceDirectory()
+    for (const place of Object.values(summaries)) {
+      if (!place.indexable) continue
+      entries.push({ url: absoluteUrl(placePath(place.slug)), changeFrequency: "daily", priority: 0.8 })
+    }
+
     const suppliers = (await getPublicSuppliers()).filter((s) => s.indexable)
     for (const supplier of suppliers) {
       entries.push({

@@ -24,6 +24,8 @@ export type PublicLocation = {
   city: string | null
   state: string | null
   zip_code: string | null
+  latitude: number | null
+  longitude: number | null
   offers_squeeze: boolean | null
   offers_transport: boolean | null
   delivery_available: boolean | null
@@ -53,7 +55,7 @@ export type HayListing = {
 const SUPPLIER_COLUMNS = `
   id, business_name, supplier_type, description, logo_url, updated_at,
   locations (
-    id, name, address, city, state, zip_code, offers_squeeze, offers_transport, delivery_available, updated_at,
+    id, name, address, city, state, zip_code, latitude, longitude, offers_squeeze, offers_transport, delivery_available, updated_at,
     inventory ( id, product_name, description, quantity, stock_unit, selling_unit, price_per_unit, pricing_options, updated_at )
   )
 `
