@@ -1,15 +1,16 @@
 import type React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Map, Store, Wheat } from "lucide-react"
+import { Map, MapPin, Store, Wheat } from "lucide-react"
 import { Breadcrumbs } from "@/components/seo/breadcrumbs"
 import { cn } from "@/lib/utils"
 
-export type MarketplaceSection = "suppliers" | "hay" | null
+export type MarketplaceSection = "suppliers" | "hay" | "locations" | null
 
 const SECTIONS = [
   { id: "suppliers", label: "Suppliers", href: "/suppliers", icon: Store },
   { id: "hay", label: "Hay types", href: "/hay", icon: Wheat },
+  { id: "locations", label: "Locations", href: "/hay-for-sale", icon: MapPin },
   { id: "map", label: "Map", href: "/", icon: Map },
 ] as const
 

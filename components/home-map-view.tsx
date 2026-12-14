@@ -1,7 +1,9 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { MapView } from "@/components/map-view"
+import { PlaceSummary } from "@/components/place-summary"
+import { placePath, type PlaceSummary as PlaceSummaryData } from "@/lib/places"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Search, SlidersHorizontal, X, ChevronUp, ChevronDown, List } from "lucide-react"
@@ -18,6 +20,13 @@ interface HomeMapViewProps {
   isAuthenticated?: boolean
   userId?: string | null
   userSupplierId?: string | null
+  initialCity?: string
+  placeSummaries?: Record<string, PlaceSummaryData>
+  placeSlugByCity?: Record<string, string>
+}
+
+function isMapPath(pathname: string) {
+  return pathname === "/" || pathname.startsWith("/hay-for-sale/")
 }
 
 function initials(name: string) {
@@ -29,14 +38,40 @@ function initials(name: string) {
     .join("")
 }
 
-export function HomeMapView({ locations, isAuthenticated = false, userId, userSupplierId }: HomeMapViewProps) {
+export function HomeMapView({
+  locations,
+  isAuthenticated = false,
+  userId,
+  userSupplierId,
+  initialCity,
+  placeSummaries = {},
+  placeSlugByCity = {},
+}: HomeMapViewProps) {
   const [searchTerm, setSearchTerm] = useState("")
   const { location: userLocation } = useUserLocation()
   const [selectedLocation, setSelectedLocation] = useState<LocationWithSupplier | null>(null)
   // Mobile-only state
   const [mobileShowFilters, setMobileShowFilters] = useState(false)
   const [mobileShowListings, setMobileShowListings] = useState(false)
-  const [filters, setFilters] = useState<FilterOptions>(EMPTY_FILTERS)
+  const [filters, setFilters] = useState<FilterOptions>(() =>
+    initialCity ? { ...EMPTY_FILTERS, cities: [initialCity] } : EMPTY_FILTERS,
+  )
+
+  const activeSlug = filters.cities.length === 1 ? (placeSlugByCity[filters.cities[0]] ?? null) : null
+  const activeSummary = activeSlug ? (placeSummaries[activeSlug] ?? null) : null
+
+  // One selected city gets its own shareable, indexable address; anything else is the plain map at "/".
+  useEffect(() => {
+    const { pathname, search } = window.location
+    if (!isMapPath(pathname)) return
+    const target = activeSlug ? placePath(activeSlug) : "/"
+    if (pathname !== target) window.history.replaceState(null, "", `${target}${search}`)
+  }, [activeSlug])
+
+  const highlight = useMemo(
+    () => (activeSummary ? { key: activeSummary.slug, query: activeSummary.label, center: activeSummary.center } : null),
+    [activeSummary],
+  )
 
   const availableCities = useMemo(
     () => [...new Set(locations.map((l) => l.city).filter(Boolean))].sort() as string[],
@@ -197,8 +232,9 @@ export function HomeMapView({ locations, isAuthenticated = false, userId, userSu
       </div>
     ) : null
 
-  const renderListingCards = () => (
+  const renderListingCards = (headingLevel: "h1" | "h2" = "h1") => (
     <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+      {activeSummary ? <PlaceSummary summary={activeSummary} headingLevel={headingLevel} /> : null}
       {filteredLocations.length === 0 ? (
         <div className="py-12 text-center text-sm leading-relaxed text-hay-medium">
           No locations match your filters. Try adjusting your search criteria.
@@ -311,6 +347,7 @@ export function HomeMapView({ locations, isAuthenticated = false, userId, userSu
           selectedLocation={selectedLocation}
           onLocationSelect={setSelectedLocation}
           activeFilters={filters}
+          highlight={highlight}
         />
       </div>
 
@@ -369,7 +406,7 @@ export function HomeMapView({ locations, isAuthenticated = false, userId, userSu
               <X className="h-5 w-5" />
             </Button>
           </div>
-          {renderListingCards()}
+          {renderListingCards("h2")}
         </div>
       )}
 
